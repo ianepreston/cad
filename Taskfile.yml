@@ -31,6 +31,14 @@ tasks:
       - PYTHONPATH=src/python python src/python/flagpole_holder.py {{.PY_SCAD}}
       - openscad -o {{.PY_STL}} {{.PY_SCAD}}
       - echo "Rendered {{.PY_STL}}"
+  views:
+    desc: Render PNG previews (iso, front, centerline section) of the model
+    cmds:
+      - mkdir -p {{.BUILD_DIR}}
+      - openscad -o {{.BUILD_DIR}}/view_iso.png --imgsize=1200,900 --camera=25,0,55,65,0,35,520 {{.SCAD_MODEL}}
+      - openscad -o {{.BUILD_DIR}}/view_front.png --imgsize=1200,900 --camera=25,0,55,90,0,0,480 {{.SCAD_MODEL}}
+      - openscad -o {{.BUILD_DIR}}/view_section.png --imgsize=1200,900 --camera=25,0,55,90,0,0,480 --render=full src/scad/section_view.scad
+      - echo "Rendered {{.BUILD_DIR}}/view_{iso,front,section}.png"
   check-stl:
     desc: Validate an STL is manifold / error-free with admesh (renders first)
     deps: [render]

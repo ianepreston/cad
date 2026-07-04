@@ -46,6 +46,7 @@ any generated `.scad` resolve BOSL2 with zero manual setup.
 | --------------- | ------------------------------------------------------------ |
 | `task render`   | Render `src/scad/flagpole_holder.scad` → `build/*.stl`       |
 | `task render-py`| Render the solidpython2 model: Python → SCAD → STL          |
+| `task views`    | Render PNG previews (iso, front, centerline section)          |
 | `task check-stl`| Render then validate the STL with `admesh`                   |
 | `task preview`  | Open the model in the OpenSCAD GUI                            |
 | `task slice`    | Slice the STL if a CLI slicer is present (else prints a note) |
@@ -58,8 +59,10 @@ any generated `.scad` resolve BOSL2 with zero manual setup.
 flake.nix / flake.lock   # the dev environment
 .envrc                    # `use flake` (direnv)
 Taskfile.yml              # tasks
+src/README.md             # print settings (Bambu Studio + PETG, strength-tuned)
 src/scad/constants.scad   # shared print + project constants (SCAD)
 src/scad/flagpole_holder.scad
+src/scad/section_view.scad      # debug slice for `task views`
 src/python/print_constants.py   # same constants, mirrored for Python
 src/python/flagpole_holder.py   # solidpython2 model
 tests/bosl2_smoke.scad    # proves BOSL2 resolves & renders
@@ -103,10 +106,14 @@ build/                    # STL / slicer outputs (gitignored)
   in `flagpole_holder.scad`), or CGAL can split the mesh into disconnected
   shells.
 
-## The validation model: flag-pole holder
+## The model: flag-pole holder
 
-`src/scad/flagpole_holder.scad` is a first-cut part used to validate the whole
-toolchain. It clamps a collar over a chopped basketball pole (**85.7 mm** OD)
-and carries a blind socket for a **30 mm** flag pole, angled downward
-(`DRAPE_ANGLE`, default 35°) so the flag drapes. All key dimensions and printed
-fit clearances are parameterized in `src/scad/constants.scad`.
+`src/scad/flagpole_holder.scad` is a cap for a sawed-off basketball post
+(**85.7 mm** OD): a collar drops over the post, a 45° conical roof bears on the
+post rim (and sheds rain), and a blind socket holds a **30 mm** flag pole at
+`FLAG_ANGLE` (default 70° above horizontal) so the flag drapes. A full-height
+gusset web fuses the socket to the collar for wind loading. All key dimensions
+and printed fit clearances are parameterized in `src/scad/constants.scad`.
+
+Print settings (Bambu Studio + PETG, strength-tuned) are documented in
+[`src/README.md`](src/README.md).

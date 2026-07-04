@@ -20,11 +20,14 @@ FLAG_POLE_DIA = 30.0  # mm, flag pole outside diameter
 BBALL_POLE_DIA = 85.7  # mm, chopped basketball pole outside diameter
 
 WALL = 3.2  # mm, structural wall thickness (>= WALL_MIN)
-DRAPE_ANGLE = 35  # deg below horizontal for flag drape
+FLAG_ANGLE = 70  # deg above horizontal for the flag pole (60-75; lower = more drape)
 
 COLLAR_HEIGHT = 60.0  # mm, height of the basketball-pole collar
-SOCKET_LENGTH = 70.0  # mm, depth of the flag-pole socket
-SOCKET_FLOOR = 4.0  # mm, closed floor at the base of the socket
+SOCKET_LENGTH = 70.0  # mm, length of the flag-pole socket tube
+SOCKET_FLOOR = 8.0  # mm, closed floor at the base of the socket (along its axis)
+SOCKET_STANDOFF = 16.0  # mm, socket axis base offset outside the collar OD
+ROOF_TOP = 5.0  # mm, exterior roof cone apex height above the interior cone
+DRAIN_DIA = 4.0  # mm, rain drain hole through the socket floor
 
 FLAG_FIT = CLEARANCE_SLIP  # flag pole slides into socket
 BBALL_FIT = CLEARANCE_LOOSE  # collar drops over the mount pole
