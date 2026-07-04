@@ -216,3 +216,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Nix / direnv / OpenSCAD build artifacts ----
+.direnv/
+result
+result-*
+# STL / slicer outputs live under build/ (already ignored above), but also
+# ignore stray build artifacts at the repo root just in case.
+/*.stl
+/*.3mf
+/*.gcode
+
+# We intentionally commit .envrc (`use flake`) for this project; the generic
+# Python template above ignores it, so re-include it here.
+!.envrc
