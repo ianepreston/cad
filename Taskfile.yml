@@ -1,0 +1,61 @@
+---
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+# Flag-pole holder / OpenSCAD project tasks.
+# Run inside `nix develop` (direnv loads it automatically). OPENSCADPATH is
+# exported by the dev shell so BOSL2 resolves everywhere.
+version: '3'
+set: [pipefail]
+shopt: [globstar]
+
+vars:
+  BUILD_DIR: build
+  SCAD_MODEL: src/scad/flagpole_holder.scad
+  STL: '{{.BUILD_DIR}}/flagpole_holder.stl'
+  PY_SCAD: '{{.BUILD_DIR}}/flagpole_holder_py.scad'
+  PY_STL: '{{.BUILD_DIR}}/flagpole_holder_py.stl'
+
+tasks:
+  default:
+    cmd: task --list
+    silent: true
+  render:
+    desc: Render the SCAD model to an STL (headless)
+    cmds:
+      - mkdir -p {{.BUILD_DIR}}
+      - openscad -o {{.STL}} {{.SCAD_MODEL}}
+      - echo "Rendered {{.STL}}"
+  render-py:
+    desc: 'Render the solidpython2 model: Python -> SCAD -> STL'
+    cmds:
+      - mkdir -p {{.BUILD_DIR}}
+      - PYTHONPATH=src/python python src/python/flagpole_holder.py {{.PY_SCAD}}
+      - openscad -o {{.PY_STL}} {{.PY_SCAD}}
+      - echo "Rendered {{.PY_STL}}"
+  check-stl:
+    desc: Validate an STL is manifold / error-free with admesh (renders first)
+    deps: [render]
+    cmd: admesh {{.STL}}
+  preview:
+    desc: Open the model in the OpenSCAD GUI for preview
+    cmd: openscad {{.SCAD_MODEL}}
+  slice:
+    desc: Slice an STL to gcode/3mf if a slicer is available, else explain
+    deps: [render]
+    cmd: |
+      mkdir -p {{.BUILD_DIR}}
+      if command -v orca-slicer >/dev/null 2>&1; then
+          orca-slicer --slice 0 --export-3mf {{.BUILD_DIR}}/flagpole_holder.3mf {{.STL}}
+          echo "Sliced with OrcaSlicer -> {{.BUILD_DIR}}/flagpole_holder.3mf"
+      elif command -v prusa-slicer >/dev/null 2>&1; then
+          prusa-slicer --export-gcode -o {{.BUILD_DIR}}/flagpole_holder.gcode {{.STL}}
+          echo "Sliced with PrusaSlicer -> {{.BUILD_DIR}}/flagpole_holder.gcode"
+      else
+          echo "No CLI slicer on PATH (OrcaSlicer is Linux-only in nixpkgs)."
+          echo "On macOS, open {{.STL}} in Bambu Studio (installed separately)."
+      fi
+  fmt:
+    desc: Format the Nix flake
+    cmd: alejandra flake.nix
+  clean:
+    desc: Remove build artifacts
+    cmd: rm -rf {{.BUILD_DIR}}

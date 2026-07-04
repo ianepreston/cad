@@ -22,7 +22,7 @@ nix develop
 Then list tasks:
 
 ```sh
-just
+task
 ```
 
 ## What the environment provides
@@ -34,30 +34,30 @@ just
 | BOSL2            | Wired onto `OPENSCADPATH` — `include <BOSL2/std.scad>` just works |
 | `admesh`         | STL validation / repair (manifold check)             |
 | `openscad-lsp`   | Editor language server for `.scad`                   |
-| `just`           | Task runner (see below)                              |
-| `alejandra`      | Nix formatter (`nix fmt` / `just fmt`)               |
+| `go-task` (`task`)| Task runner (see below)                             |
+| `alejandra`      | Nix formatter (`nix fmt` / `task fmt`)               |
 
 `OPENSCADPATH` is exported by the dev shell, so both the `openscad` CLI **and**
 any generated `.scad` resolve BOSL2 with zero manual setup.
 
-### `just` tasks
+### `task` tasks
 
 | Task            | What it does                                                  |
 | --------------- | ------------------------------------------------------------ |
-| `just render`   | Render `src/scad/flagpole_holder.scad` → `build/*.stl`       |
-| `just render-py`| Render the solidpython2 model: Python → SCAD → STL          |
-| `just check-stl`| Render then validate the STL with `admesh`                   |
-| `just preview`  | Open the model in the OpenSCAD GUI                            |
-| `just slice`    | Slice the STL if a CLI slicer is present (else prints a note) |
-| `just fmt`      | Format `flake.nix` with alejandra                            |
-| `just clean`    | Remove `build/`                                              |
+| `task render`   | Render `src/scad/flagpole_holder.scad` → `build/*.stl`       |
+| `task render-py`| Render the solidpython2 model: Python → SCAD → STL          |
+| `task check-stl`| Render then validate the STL with `admesh`                   |
+| `task preview`  | Open the model in the OpenSCAD GUI                            |
+| `task slice`    | Slice the STL if a CLI slicer is present (else prints a note) |
+| `task fmt`      | Format `flake.nix` with alejandra                            |
+| `task clean`    | Remove `build/`                                              |
 
 ## Project layout
 
 ```
 flake.nix / flake.lock   # the dev environment
 .envrc                    # `use flake` (direnv)
-justfile                  # tasks
+Taskfile.yml              # tasks
 src/scad/constants.scad   # shared print + project constants (SCAD)
 src/scad/flagpole_holder.scad
 src/python/print_constants.py   # same constants, mirrored for Python
@@ -83,7 +83,7 @@ build/                    # STL / slicer outputs (gitignored)
   the dev shell **only on Linux** (`lib.optionals stdenv.isLinux`). It is never
   allowed to break the darwin dev shell. **On macOS, use
   [Bambu Studio](https://bambulab.com/en/download/studio)** (installed
-  separately — not nix-packaged). `just slice` detects a CLI slicer if present
+  separately — not nix-packaged). `task slice` detects a CLI slicer if present
   and otherwise prints guidance.
 
 ## Known limitations
@@ -92,7 +92,7 @@ build/                    # STL / slicer outputs (gitignored)
   (a Qt/sandbox interaction; it renders fine in the interactive dev shell).
   Because of this, the reproducible STL-render packages and `nix flake check`
   render checks are wired in **only on Linux**. On macOS the render pipeline is
-  exercised with `just render` inside `nix develop` (which works), and
+  exercised with `task render` inside `nix develop` (which works), and
   `nix flake check` still runs (it just has no render checks to build there).
 - **`solid2` has no `__version__` attribute.** Use
   `importlib.metadata.version("solidpython2")` to read the version; `import
