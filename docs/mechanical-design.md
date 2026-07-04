@@ -75,4 +75,4 @@ shrinkage). Design nominal, then add a **diametral** allowance:
 - Pick a fit from the table; verify holes with a printed coupon.
 - Orient so the main load is in-plane (X-Y), never peeling layers apart.
 - Fillet load-bearing junctions; add ribs before bulk for bending.
-- Validate the mesh is manifold (`admesh` / `just check-stl`) before slicing.
+- Validate the mesh is manifold (`admesh` / `task check-stl`) before slicing.

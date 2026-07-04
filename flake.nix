@@ -76,7 +76,7 @@
           pythonEnv
           admesh
           pkgs.openscad-lsp
-          pkgs.just
+          pkgs.go-task
           pkgs.alejandra
         ]
         ++ slicerPkgs;
@@ -85,7 +85,7 @@
       # when run inside the Nix build sandbox on aarch64-darwin (a Qt/sandbox
       # limitation) even though it renders fine in the dev shell. So these
       # render derivations are only wired into packages/checks on Linux; on
-      # darwin the toolchain is exercised via `just render` in the dev shell.
+      # darwin the toolchain is exercised via `task render` in the dev shell.
       renderStl = name: scad:
         pkgs.runCommand name {
           nativeBuildInputs = [pkgs.openscad];
@@ -127,7 +127,7 @@
           ${lib.optionalString (!pkgs.stdenv.isLinux) ''
             echo "  slicer       : OrcaSlicer unavailable on darwin — use Bambu Studio (see README)."
           ''}
-          echo "Run 'just' to list tasks."
+          echo "Run 'task' to list tasks."
         '';
       };
     });
