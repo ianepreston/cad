@@ -48,6 +48,14 @@
           sha256 = "0lqa7w5yvpk0mmnd1wh7gh67w0nj7j3la251s9sq6xja39zgjnyf";
         };
         nativeBuildInputs = [pkgs.autoreconfHook];
+        # The Makefile regenerates ChangeLog (via ./fortag.sh, a /bin/bash
+        # script) and AUTHORS (via `git log`) at build time. Neither git nor
+        # /bin/bash exist in the Nix sandbox, so pre-create both files: their
+        # Makefile rules have no prerequisites, so an existing file is treated
+        # as up to date and never regenerated.
+        postPatch = ''
+          touch ChangeLog AUTHORS
+        '';
         meta = with lib; {
           description = "Tool for processing triangulated solid meshes (STL)";
           homepage = "https://github.com/admesh/admesh";
